@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Recognition Attendance System</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Include a modern icon library (e.g., Feather Icons) -->
+    <script src="https://unpkg.com/feather-icons"></script>
+</head>
+<body class="light-mode">
+
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <i data-feather="face"></i>
+                </div>
+                <a href="#" class="logo">FRAS</a>
+            </div>
+            <p class="logo-subtitle">Attendance Dashboard</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="#view-attendance" class="active"><i data-feather="gauge"></i><span>Dashboard</span></a></li>
+            <li><a href="#mark-attendance"><i data-feather="camera"></i><span>Mark Attendance</span></a></li>
+            <li><a href="#add-student"><i data-feather="user-plus"></i><span>Add Student</span></a></li>
+            <li><a href="#manage-courses"><i data-feather="book-open"></i><span>Courses</span></a></li>
+            <li><a href="#manage-sections"><i data-feather="layers"></i><span>Sections</span></a></li>
+            <li><a href="#train-recogniser"><i data-feather="cpu"></i><span>Train Model</span></a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <div class="dark-mode-toggle">
+                <i data-feather="sun" class="sun"></i>
+                <i data-feather="moon" class="moon"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+            <div class="header-content">
+                <h1>Attendance Dashboard</h1>
+                <p class="header-subtitle">Welcome back! Track attendance in real-time</p>
+            </div>
+            <div class="user-info">
+                <span class="date-time" id="current-datetime"></span>
+            </div>
+        </div>
+
+        <!-- Dashboard Stats Cards -->
+        <div class="stats-container" id="stats-container" style="display: none;">
+            <div class="stat-card">
+                <div class="stat-icon icon-students">
+                    <i data-feather="users"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>Total Students</h3>
+                    <p class="stat-value" id="total-students">0</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon icon-present">
+                    <i data-feather="check-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>Present Today</h3>
+                    <p class="stat-value" id="present-today">0</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon icon-average">
+                    <i data-feather="trending-up"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>Avg. Attendance</h3>
+                    <p class="stat-value" id="avg-attendance">0%</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon icon-recorded">
+                    <i data-feather="camera"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>Faces Recorded</h3>
+                    <p class="stat-value" id="faces-recorded">0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section: View Attendance (Dashboard) -->
+        <section id="view-attendance" class="content-section active">
+            <div class="section-header">
+                <h2><i data-feather="bar-chart-2"></i> Attendance Records</h2>
+            </div>
+            <div class="card attendance-card">
+                <div class="table-controls">
+                    <div class="control-group">
+                        <div class="search-box">
+                            <i data-feather="search"></i>
+                            <input type="text" id="search-bar" placeholder="Search by name or registration...">
+                        </div>
+                        <input type="date" id="date-filter" class="date-input">
+                    </div>
+                    <button id="download-excel" class="btn btn-secondary"><i data-feather="download"></i> Export</button>
+                </div>
+                <div class="table-container">
+                    <table class="attendance-table">
+                        <thead>
+                            <tr>
+                                <th><input type="checkbox" class="select-all"></th>
+                                <th>Reg. Number</th>
+                                <th>Name</th>
+                                <th>Course Code</th>
+                                <th>Section</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><input type="checkbox"></td>
+                                <td>REG123</td>
+                                <td>John Doe</td>
+                                <td>CS101</td>
+                                <td>A</td>
+                                <td>2024-07-29</td>
+                                <td>09:05:12</td>
+                                <td><span class="status-badge status-present">Present</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Mark Attendance -->
+        <section id="mark-attendance" class="content-section">
+            <div class="section-header">
+                <h2><i data-feather="camera"></i> Mark Attendance</h2>
+            </div>
+            <div class="card">
+                <div class="form-section">
+                    <h3>Select Course & Section</h3>
+                    <form id="attendance-selection-form">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                            <div class="form-group">
+                                <label for="attendance-course">
+                                    <i data-feather="book-open"></i>
+                                    Course Code
+                                </label>
+                                <select id="attendance-course" required>
+                                    <option value="">Select Course...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="attendance-section">
+                                    <i data-feather="layers"></i>
+                                    Section
+                                </label>
+                                <select id="attendance-section" required>
+                                    <option value="">Select Section...</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div class="form-group">
+                                <label>Time Slot</label>
+                                <p id="time-slot" style="padding: 0.75rem; background: #f0f4f8; border-radius: 0.5rem; color: #718096;">-</p>
+                            </div>
+                            <div class="form-group">
+                                <label>Instructor</label>
+                                <p id="instructor-name" style="padding: 0.75rem; background: #f0f4f8; border-radius: 0.5rem; color: #718096;">-</p>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-large" style="margin-top: 1rem;">
+                            <i data-feather="camera"></i> Start Attendance
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div id="attendance-camera-section" style="display: none;">
+                <div class="card camera-card">
+                    <div class="camera-container">
+                        <div class="camera-preview">
+                            <img id="mark-attendance-webcam" width="640" height="480" alt="Camera Feed">
+                            <div class="camera-overlay">
+                                <div class="detection-box"></div>
+                                <p class="detection-text">Position your face in the frame</p>
+                            </div>
+                        </div>
+                        <div class="camera-sidebar">
+                            <div class="recognition-status">
+                                <div class="status-indicator">
+                                    <div class="status-dot"></div>
+                                    <p>Detecting...</p>
+                                </div>
+                            </div>
+                            <div class="camera-info">
+                                <p><strong>Course:</strong> <span id="display-course">-</span></p>
+                                <p><strong>Section:</strong> <span id="display-section">-</span></p>
+                                <p><strong>Time:</strong> <span id="display-time">-</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <button id="stop-attendance" class="btn btn-secondary" style="margin-top: 1rem;">
+                    <i data-feather="x-circle"></i> Stop Attendance
+                </button>
+            </div>
+        </section>
+
+        <!-- Section: Add Student -->
+        <section id="add-student" class="content-section">
+            <div class="section-header">
+                <h2><i data-feather="user-plus"></i> Add New Student</h2>
+            </div>
+            <div class="card">
+                <div class="add-student-container">
+                    <div class="form-section">
+                        <form id="add-student-form">
+                            <div class="form-group">
+                                <label for="student-name">
+                                    <i data-feather="user"></i>
+                                    Student Name
+                                </label>
+                                <input type="text" id="student-name" name="student-name" placeholder="Enter full name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="reg-number">
+                                    <i data-feather="hash"></i>
+                                    Registration Number
+                                </label>
+                                <input type="text" id="reg-number" name="reg-number" placeholder="e.g., REG123456" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="roll-number">
+                                    <i data-feather="layers"></i>
+                                    Roll Number
+                                </label>
+                                <input type="text" id="roll-number" name="roll-number" placeholder="e.g., CS-101" required>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary btn-large">Register Student</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="webcam-section">
+                        <div class="webcam-container">
+                            <div class="webcam-preview">
+                                <img id="add-student-webcam" width="400" height="400" alt="Webcam">
+                            </div>
+                            <button id="capture-face" class="btn btn-secondary" style="display: none;">
+                                <i data-feather="camera"></i> Capture Face
+                            </button>
+                            <div class="capture-progress" style="display: none;">
+                                <div class="progress-text">Capturing: <span id="current-capture">0</span>/20</div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Train Recogniser -->
+        <section id="train-recogniser" class="content-section">
+            <div class="section-header">
+                <h2><i data-feather="cpu"></i> Train Face Recogniser</h2>
+            </div>
+            <div class="card training-status-card">
+                <div class="training-content">
+                    <div class="training-animation" id="training-animation">
+                        <div class="orbits">
+                            <div class="orbit orbit-1"></div>
+                            <div class="orbit orbit-2"></div>
+                            <div class="orbit orbit-3"></div>
+                        </div>
+                        <div class="core"></div>
+                    </div>
+                    <div class="training-info">
+                        <h3>Training Status</h3>
+                        <p id="training-message" class="training-message">Click the button to start the training process.</p>
+                        <div class="training-stats" style="display: none;" id="training-stats">
+                            <div class="stat-item">
+                                <span class="label">Students:</span>
+                                <span class="value" id="train-students">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="label">Progress:</span>
+                                <span class="value" id="train-progress">0%</span>
+                            </div>
+                        </div>
+                        <button id="train-model-btn" class="btn btn-primary btn-large">
+                            <i data-feather="play"></i> Start Training
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Manage Courses -->
+        <section id="manage-courses" class="content-section">
+            <div class="section-header">
+                <h2><i data-feather="book-open"></i> Manage Courses</h2>
+            </div>
+            <div class="card">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                    <div>
+                        <h3>Add New Course</h3>
+                        <form id="add-course-form">
+                            <div class="form-group">
+                                <label for="course-code">
+                                    <i data-feather="hash"></i>
+                                    Course Code
+                                </label>
+                                <input type="text" id="course-code" placeholder="e.g., CS101" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="course-name">
+                                    <i data-feather="book"></i>
+                                    Course Name
+                                </label>
+                                <input type="text" id="course-name" placeholder="e.g., Data Structures" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="course-credit">
+                                    <i data-feather="star"></i>
+                                    Credit Hours
+                                </label>
+                                <input type="number" id="course-credit" min="1" max="6" placeholder="e.g., 3" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-large">Add Course</button>
+                        </form>
+                    </div>
+                    <div>
+                        <h3>Courses List</h3>
+                        <div id="courses-list" style="max-height: 400px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 0.5rem; padding: 1rem;">
+                            <p style="color: #718096;">No courses yet. Add your first course!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Manage Sections -->
+        <section id="manage-sections" class="content-section">
+            <div class="section-header">
+                <h2><i data-feather="layers"></i> Manage Sections</h2>
+            </div>
+            <div class="card">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                    <div>
+                        <h3>Add New Section</h3>
+                        <form id="add-section-form">
+                            <div class="form-group">
+                                <label for="section-course">
+                                    <i data-feather="book-open"></i>
+                                    Course Code
+                                </label>
+                                <select id="section-course" required>
+                                    <option value="">Select Course...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="section-name">
+                                    <i data-feather="layers"></i>
+                                    Section
+                                </label>
+                                <input type="text" id="section-name" placeholder="e.g., A, B, C" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="section-instructor">
+                                    <i data-feather="user"></i>
+                                    Instructor Name
+                                </label>
+                                <input type="text" id="section-instructor" placeholder="e.g., Dr. John Doe" required>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <div class="form-group">
+                                    <label for="section-start-time">Start Time (HH:MM)</label>
+                                    <input type="time" id="section-start-time" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="section-end-time">End Time (HH:MM)</label>
+                                    <input type="time" id="section-end-time" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-large">Add Section</button>
+                        </form>
+                    </div>
+                    <div>
+                        <h3>Sections List</h3>
+                        <div id="sections-list" style="max-height: 400px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 0.5rem; padding: 1rem;">
+                            <p style="color: #718096;">No sections yet. Add your first section!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast-notification" class="toast">
+        <p class="toast-message"></p>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+      feather.replace() // To initialize icons
+    </script>
+</body>
+</html>

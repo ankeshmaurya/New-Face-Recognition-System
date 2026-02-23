@@ -1,0 +1,7 @@
+numpy
+pandas
+opencv-contrib-python-headless
+openpyxl
+xlsxwriter
+Flask
+Pillow
